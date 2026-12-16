@@ -1,0 +1,9 @@
+## 4. 客户端 Pod 与脚本上传
+```
+$ kubectl run mooncake-client ...
+Error from server (AlreadyExists): pods "mooncake-client" already exists
+$ kubectl wait --for=condition=Ready pod/mooncake-client -n mooncake-poc --timeout=5m
+pod/mooncake-client condition met
+$ kubectl cp mooncake_client_test.py mooncake-poc/mooncake-client:/tmp/mooncake_client_test.py
+$ kubectl cp drain.py mooncake-poc/mooncake-client:/tmp/drain.py
+```

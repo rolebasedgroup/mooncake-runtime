@@ -1,0 +1,8 @@
+## 4.2 第1轮 更新后数据分布与校验
+```
+10.0.0.6:13726 status= DRAINED used= 0 capacity= 0
+10.0.0.2:13458 status= OK used= 125829120 capacity= 2147483648
+10.0.0.5:13204 status= OK used= 125829120 capacity= 2147483648
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

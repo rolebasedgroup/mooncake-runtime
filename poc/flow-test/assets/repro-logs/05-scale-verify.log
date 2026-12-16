@@ -1,0 +1,15 @@
+## 5.3 验证缩容结果
+```
+$ for i in ...; done
+removed
+$ kubectl get roleinstanceset ...
+2
+{"rbg.workloads.x-k8s.io/excluded-ordinals":"2","rbg.workloads.x-k8s.io/role-instance-pattern":"Stateful","rbg.workloads.x-k8s.io/role-size":"2"}
+$ kubectl get pods ...
+NAME                                UID                                    IP
+mooncake-service-mooncake-store-0   699a8f8f-4695-4ee2-a1b4-fea3a3372e59   10.0.0.2
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5
+$ kubectl get rbg ...
+NAME               READY   PROGRESSING   AGE
+mooncake-service   True    Converged     9m42s
+```

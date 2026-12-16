@@ -1,0 +1,9 @@
+## 4.3 第2轮 等待 store-1 重建
+```
+$ OLD_UID=...; for ...; done
+pod/mooncake-service-mooncake-store-1 condition met
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   99cc918a-a3bc-4ea3-b8c8-f81de4298369   10.0.0.2   kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5     kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-2   539da64c-4189-4fdb-ac61-af14219f604a   10.0.0.6     kvcacheai/mooncake:latest
+```

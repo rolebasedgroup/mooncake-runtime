@@ -1,0 +1,7 @@
+## 3.3 全量校验
+```
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py verify 60 4096
+GET_OK key=poc/key-0058 size=4194304
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

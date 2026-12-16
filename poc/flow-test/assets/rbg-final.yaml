@@ -1,0 +1,160 @@
+apiVersion: workloads.x-k8s.io/v1alpha2
+kind: RoleBasedGroup
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"workloads.x-k8s.io/v1alpha2","kind":"RoleBasedGroup","metadata":{"annotations":{},"name":"mooncake-service","namespace":"mooncake-poc"},"spec":{"roles":[{"annotations":{"rbg.workloads.x-k8s.io/role-instance-pattern":"Stateful"},"name":"mooncake-master","replicas":1,"servicePorts":[{"name":"rpc","port":50051},{"name":"metadata","port":8080}],"standalonePattern":{"template":{"spec":{"containers":[{"args":["--rpc_address","$(POD_IP)","--rpc_port","50051","--http_metadata_server_host","$(POD_IP)","--http_metadata_server_port","8080","--enable_http_metadata_server","--metrics_port","9003"],"command":["mooncake_master"],"env":[{"name":"POD_IP","valueFrom":{"fieldRef":{"fieldPath":"status.podIP"}}}],"image":"kvcacheai/mooncake:0.3.14","name":"mooncake","ports":[{"containerPort":50051,"name":"rpc"},{"containerPort":8080,"name":"metadata"}],"readinessProbe":{"periodSeconds":10,"tcpSocket":{"port":8080}},"resources":{"limits":{"memory":"2Gi"},"requests":{"cpu":"1","memory":"1Gi"}}}]}}}},{"annotations":{"rbg.workloads.x-k8s.io/role-instance-pattern":"Stateful"},"dependencies":["mooncake-master"],"name":"mooncake-store","replicas":3,"standalonePattern":{"template":{"spec":{"containers":[{"args":["--port","8088"],"command":["python3","-m","mooncake.mooncake_store_service"],"env":[{"name":"POD_IP","valueFrom":{"fieldRef":{"fieldPath":"status.podIP"}}},{"name":"MOONCAKE_MASTER","value":"s-mooncake-service-mooncake-master:50051"},{"name":"MOONCAKE_TE_META_DATA_SERVER","value":"http://s-mooncake-service-mooncake-master:8080/metadata"},{"name":"MOONCAKE_GLOBAL_SEGMENT_SIZE","value":"2gb"},{"name":"MOONCAKE_LOCAL_BUFFER_SIZE","value":"0"},{"name":"MOONCAKE_PROTOCOL","value":"tcp"},{"name":"MOONCAKE_LOCAL_HOSTNAME","value":"$(POD_IP)"}],"image":"kvcacheai/mooncake:0.3.14","name":"mooncake","ports":[{"containerPort":8088,"name":"http"}],"readinessProbe":{"periodSeconds":10,"tcpSocket":{"port":8088}},"resources":{"limits":{"memory":"4Gi"},"requests":{"cpu":"1","memory":"4Gi"}}}]}}}}]}}
+    rbg.workloads.x-k8s.io/discovery-config-version: v1
+  creationTimestamp: "2026-12-16T08:36:36Z"
+  generation: 5
+  name: mooncake-service
+  namespace: mooncake-poc
+  resourceVersion: "1248782"
+  uid: f7aafd2a-73f6-4585-8d55-452ede435312
+spec:
+  roles:
+  - annotations:
+      rbg.workloads.x-k8s.io/role-instance-pattern: Stateful
+    minReadySeconds: 0
+    name: mooncake-master
+    podManagementPolicy: Parallel
+    replicas: 1
+    servicePorts:
+    - name: rpc
+      port: 50051
+      protocol: TCP
+    - name: metadata
+      port: 8080
+      protocol: TCP
+    standalonePattern:
+      template:
+        spec:
+          containers:
+          - args:
+            - --rpc_address
+            - $(POD_IP)
+            - --rpc_port
+            - "50051"
+            - --http_metadata_server_host
+            - $(POD_IP)
+            - --http_metadata_server_port
+            - "8080"
+            - --enable_http_metadata_server
+            - --metrics_port
+            - "9003"
+            command:
+            - mooncake_master
+            env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            image: kvcacheai/mooncake:0.3.14
+            name: mooncake
+            ports:
+            - containerPort: 50051
+              name: rpc
+              protocol: TCP
+            - containerPort: 8080
+              name: metadata
+              protocol: TCP
+            readinessProbe:
+              periodSeconds: 10
+              tcpSocket:
+                port: 8080
+            resources:
+              limits:
+                memory: 2Gi
+              requests:
+                cpu: "1"
+                memory: 1Gi
+  - annotations:
+      rbg.workloads.x-k8s.io/excluded-ordinals: "2"
+      rbg.workloads.x-k8s.io/role-instance-pattern: Stateful
+    dependencies:
+    - mooncake-master
+    minReadySeconds: 0
+    name: mooncake-store
+    podManagementPolicy: Parallel
+    replicas: 2
+    rolloutStrategy:
+      rollingUpdate:
+        maxSurge: 0
+        maxUnavailable: 1
+        partition: 0
+        type: RecreatePod
+      type: RollingUpdate
+    standalonePattern:
+      template:
+        spec:
+          containers:
+          - args:
+            - --port
+            - "8088"
+            command:
+            - python3
+            - -m
+            - mooncake.mooncake_store_service
+            env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
+            - name: MOONCAKE_MASTER
+              value: s-mooncake-service-mooncake-master:50051
+            - name: MOONCAKE_TE_META_DATA_SERVER
+              value: http://s-mooncake-service-mooncake-master:8080/metadata
+            - name: MOONCAKE_GLOBAL_SEGMENT_SIZE
+              value: 2gb
+            - name: MOONCAKE_LOCAL_BUFFER_SIZE
+              value: "0"
+            - name: MOONCAKE_PROTOCOL
+              value: tcp
+            - name: MOONCAKE_LOCAL_HOSTNAME
+              value: $(POD_IP)
+            image: kvcacheai/mooncake:latest
+            name: mooncake
+            ports:
+            - containerPort: 8088
+              name: http
+              protocol: TCP
+            readinessProbe:
+              periodSeconds: 10
+              tcpSocket:
+                port: 8088
+            resources:
+              limits:
+                memory: 4Gi
+              requests:
+                cpu: "1"
+                memory: 4Gi
+status:
+  conditions:
+  - lastTransitionTime: "2026-12-16T08:50:16Z"
+    message: All roles are ready
+    observedGeneration: 5
+    reason: AllRolesReady
+    status: "True"
+    type: Ready
+  - lastTransitionTime: "2026-12-16T08:50:16Z"
+    message: All target role workloads are updated and ready
+    observedGeneration: 5
+    reason: AllRolesUpdated
+    status: "False"
+    type: RollingUpdateInProgress
+  - lastTransitionTime: "2026-12-16T08:50:16Z"
+    message: ""
+    observedGeneration: 5
+    reason: Converged
+    status: "False"
+    type: Progressing
+  observedGeneration: 5
+  roleStatuses:
+  - name: mooncake-master
+    readyReplicas: 1
+    replicas: 1
+    updatedReplicas: 1
+  - name: mooncake-store
+    readyReplicas: 2
+    replicas: 2
+    updatedReplicas: 2

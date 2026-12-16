@@ -1,0 +1,24 @@
+## 5.1 排水待删除实例 store-2
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.6 10.0.0.2 10.0.0.5
+source segments: ['10.0.0.6:13730']
+target segments: ['10.0.0.2:13922', '10.0.0.5:14185']
+== status before ==
+{'success': True, 'segment': '10.0.0.6:13730', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "5712835333031207636-17588329377398520972", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412231900, "segments": ["10.0.0.6:13730"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412234901, "segments": ["10.0.0.6:13730"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412237902, "segments": ["10.0.0.6:13730"], "succeeded_units": 30, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 125829120, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.6:13730', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.2:13922 status=OK used=125829120 capacity=2147483648
+10.0.0.5:14185 status=OK used=125829120 capacity=2147483648
+10.0.0.6:13730 status=DRAINED used=0 capacity=0
+```
+## 5.1 排水后校验
+```
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

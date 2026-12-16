@@ -1,0 +1,13 @@
+## 4.4 第3轮 等待 store-0 重建与最终验证
+```
+$ OLD_UID=...; for ...; done
+pod/mooncake-service-mooncake-store-0 condition met
+NAME               READY   PROGRESSING   AGE
+mooncake-service   True    Converged     9m8s
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   699a8f8f-4695-4ee2-a1b4-fea3a3372e59   10.0.0.2   kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5     kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-2   539da64c-4189-4fdb-ac61-af14219f604a   10.0.0.6     kvcacheai/mooncake:latest
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

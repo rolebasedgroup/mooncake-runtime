@@ -1,0 +1,19 @@
+## 4.4 第3轮 排水 store-0 → store-1/store-2
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.2 10.0.0.5 10.0.0.6
+source segments: ['10.0.0.2:13458']
+target segments: ['10.0.0.5:14185', '10.0.0.6:13730']
+== status before ==
+{'success': True, 'segment': '10.0.0.2:13458', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "1750597399641273835-13635467545212197799", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412048375, "segments": ["10.0.0.2:13458"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412051376, "segments": ["10.0.0.2:13458"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412054377, "segments": ["10.0.0.2:13458"], "succeeded_units": 30, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 125829120, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.2:13458', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.5:14185 status=OK used=125829120 capacity=2147483648
+10.0.0.6:13730 status=OK used=125829120 capacity=2147483648
+10.0.0.2:13458 status=DRAINED used=0 capacity=0
+```

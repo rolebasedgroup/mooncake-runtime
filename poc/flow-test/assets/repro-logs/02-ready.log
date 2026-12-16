@@ -1,0 +1,15 @@
+## 2. 部署就绪验证
+```
+$ kubectl wait --for=jsonpath=... rbg/mooncake-service ...
+rolebasedgroup.workloads.x-k8s.io/mooncake-service condition met
+$ kubectl get rbg mooncake-service -n mooncake-poc -o wide
+NAME               READY   PROGRESSING              AGE
+mooncake-service   False   RoleInstanceSetUpdated   10m
+$ kubectl get pods -n mooncake-poc -o wide
+NAME                                 READY   STATUS    RESTARTS   AGE     IP               NODE                         NOMINATED NODE   READINESS GATES
+mooncake-client                      1/1     Running   0          10m     10.0.0.3   node-1   <none>           <none>
+mooncake-service-mooncake-master-0   1/1     Running   0          10m     10.0.0.4     node-2      <none>           2/2
+mooncake-service-mooncake-store-0    1/1     Running   0          4m21s   10.0.0.2   node-3   <none>           2/2
+mooncake-service-mooncake-store-1    1/1     Running   0          7m18s   10.0.0.5     node-4      <none>           0/2
+mooncake-service-mooncake-store-2    1/1     Running   0          12s     10.0.0.1     node-2      <none>           2/2
+```

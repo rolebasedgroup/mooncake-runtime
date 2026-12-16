@@ -1,0 +1,9 @@
+## 5.4 缩容后数据校验
+```
+$ kubectl exec mooncake-client -- python3 -c "..."
+10.0.0.2:13922 status= OK used= 125829120
+10.0.0.5:14185 status= OK used= 125829120
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py verify 60 4096
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

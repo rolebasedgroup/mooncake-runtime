@@ -1,0 +1,192 @@
+## 3.2 上传数据
+```
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py put 60 4096
+PUT_OK key=poc/key-0056 size=4194304
+PUT_OK key=poc/key-0057 size=4194304
+PUT_OK key=poc/key-0058 size=4194304
+PUT_OK key=poc/key-0059 size=4194304
+PUT_DONE count=60 size_kb=4096
+```
+## 3.3 全量校验
+```
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py verify 60 4096
+GET_OK key=poc/key-0058 size=4194304
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```
+## 3.4 数据分布
+```
+10.0.0.6:13726 status= OK used= 88080384 capacity= 2147483648
+10.0.0.2:13458 status= OK used= 104857600 capacity= 2147483648
+10.0.0.5:13204 status= OK used= 58720256 capacity= 2147483648
+```
+## 4.2 第1轮 排水 store-2 → store-0/store-1
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.6 10.0.0.2 10.0.0.5
+source segments: ['10.0.0.6:13726']
+target segments: ['10.0.0.2:13458', '10.0.0.5:13204']
+== status before ==
+{'success': True, 'segment': '10.0.0.6:13726', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "11262390747277798083-11031201891897324946", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "11262390747277798083-11031201891897324946", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797411797712, "last_updated_at_ms_epoch": 1797411799841, "segments": ["10.0.0.6:13726"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "11262390747277798083-11031201891897324946", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797411797712, "last_updated_at_ms_epoch": 1797411803342, "segments": ["10.0.0.6:13726"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 1, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "11262390747277798083-11031201891897324946", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797411797712, "last_updated_at_ms_epoch": 1797411803842, "segments": ["10.0.0.6:13726"], "succeeded_units": 21, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 88080384, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.6:13726', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.6:13726 status=DRAINED used=0 capacity=0
+10.0.0.2:13458 status=OK used=125829120 capacity=2147483648
+10.0.0.5:13204 status=OK used=125829120 capacity=2147483648
+```
+## 4.2 第1轮 提交更新（partition=2 + 新镜像）
+```
+$ kubectl patch rbg mooncake-service ...
+rolebasedgroup.workloads.x-k8s.io/mooncake-service patched
+$ kubectl wait --for=condition=Ready pod/...store-2 ...
+pod/mooncake-service-mooncake-store-2 condition met
+$ kubectl get pods ...
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   99cc918a-a3bc-4ea3-b8c8-f81de4298369   10.0.0.2   kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-1   42d2eb57-a0bc-4d15-8060-35ade4c0ff33   10.0.0.5     kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-2   df54af12-09a7-4f1e-8dbc-9a74d4114487   10.0.0.6     kvcacheai/mooncake:0.3.14
+```
+## 4.2 第1轮 更新后状态（补充采集）
+```
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   99cc918a-a3bc-4ea3-b8c8-f81de4298369   10.0.0.2   kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-1   42d2eb57-a0bc-4d15-8060-35ade4c0ff33   10.0.0.5     kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-2   539da64c-4189-4fdb-ac61-af14219f604a   10.0.0.6     kvcacheai/mooncake:latest
+10.0.0.6:13730 status= OK used= 0
+10.0.0.2:13458 status= OK used= 125829120
+10.0.0.5:13204 status= OK used= 125829120
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```
+## 4.3 第2轮 排水 store-1 → store-0/store-2
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.5 10.0.0.2 10.0.0.6
+source segments: ['10.0.0.5:13204']
+target segments: ['10.0.0.6:13730', '10.0.0.2:13458']
+== status before ==
+{'success': True, 'segment': '10.0.0.5:13204', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "10828277724781038294-4541294574075712135", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "10828277724781038294-4541294574075712135", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797411868386, "last_updated_at_ms_epoch": 1797411870851, "segments": ["10.0.0.5:13204"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "10828277724781038294-4541294574075712135", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797411868386, "last_updated_at_ms_epoch": 1797411873852, "segments": ["10.0.0.5:13204"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "10828277724781038294-4541294574075712135", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797411868386, "last_updated_at_ms_epoch": 1797411876853, "segments": ["10.0.0.5:13204"], "succeeded_units": 30, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 125829120, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.5:13204', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.6:13730 status=OK used=125829120 capacity=2147483648
+10.0.0.2:13458 status=OK used=125829120 capacity=2147483648
+10.0.0.5:13204 status=DRAINED used=0 capacity=0
+```
+## 4.3 第2轮 等待 store-1 重建
+```
+$ OLD_UID=...; for ...; done
+pod/mooncake-service-mooncake-store-1 condition met
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   99cc918a-a3bc-4ea3-b8c8-f81de4298369   10.0.0.2   kvcacheai/mooncake:0.3.14
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5     kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-2   539da64c-4189-4fdb-ac61-af14219f604a   10.0.0.6     kvcacheai/mooncake:latest
+```
+## 4.3 第2轮 更新后数据分布与校验
+```
+10.0.0.5:14185 status= OK used= 0
+10.0.0.6:13730 status= OK used= 125829120
+10.0.0.2:13458 status= OK used= 125829120
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```
+## 4.4 第3轮 排水 store-0 → store-1/store-2
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.2 10.0.0.5 10.0.0.6
+source segments: ['10.0.0.2:13458']
+target segments: ['10.0.0.5:14185', '10.0.0.6:13730']
+== status before ==
+{'success': True, 'segment': '10.0.0.2:13458', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "1750597399641273835-13635467545212197799", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412048375, "segments": ["10.0.0.2:13458"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412051376, "segments": ["10.0.0.2:13458"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "1750597399641273835-13635467545212197799", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797412045933, "last_updated_at_ms_epoch": 1797412054377, "segments": ["10.0.0.2:13458"], "succeeded_units": 30, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 125829120, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.2:13458', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.5:14185 status=OK used=125829120 capacity=2147483648
+10.0.0.6:13730 status=OK used=125829120 capacity=2147483648
+10.0.0.2:13458 status=DRAINED used=0 capacity=0
+```
+## 4.4 第3轮 等待 store-0 重建与最终验证
+```
+$ OLD_UID=...; for ...; done
+pod/mooncake-service-mooncake-store-0 condition met
+NAME               READY   PROGRESSING   AGE
+mooncake-service   True    Converged     9m8s
+NAME                                UID                                    IP               IMAGE
+mooncake-service-mooncake-store-0   699a8f8f-4695-4ee2-a1b4-fea3a3372e59   10.0.0.2   kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5     kvcacheai/mooncake:latest
+mooncake-service-mooncake-store-2   539da64c-4189-4fdb-ac61-af14219f604a   10.0.0.6     kvcacheai/mooncake:latest
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```
+## 4.4 最终 Segment 状态
+```
+10.0.0.2:13922 status= OK used= 0
+10.0.0.5:14185 status= OK used= 125829120
+10.0.0.6:13730 status= OK used= 125829120
+```
+## 5.1 排水待删除实例 store-2
+```
+$ kubectl exec mooncake-client -- python3 /tmp/drain.py 10.0.0.6 10.0.0.2 10.0.0.5
+source segments: ['10.0.0.6:13730']
+target segments: ['10.0.0.2:13922', '10.0.0.5:14185']
+== status before ==
+{'success': True, 'segment': '10.0.0.6:13730', 'status': 1, 'status_name': 'OK', 'error_code': 0, 'error_message': ''}
+== create drain job ==
+{"success": true, "job_id": "5712835333031207636-17588329377398520972", "status": "CREATED", "error_code": 0, "error_message": ""}
+[poll 0] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412231900, "segments": ["10.0.0.6:13730"], "succeeded_units": 8, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 33554432, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 1] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 2, "status_name": "RUNNING", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412234901, "segments": ["10.0.0.6:13730"], "succeeded_units": 20, "failed_units": 0, "blocked_units": 0, "active_units": 4, "migrated_bytes": 83886080, "message": "Drain job running", "error_code": 0, "error_message": ""}
+[poll 2] {"success": true, "job_id": "5712835333031207636-17588329377398520972", "type": 0, "type_name": "DRAIN", "status": 3, "status_name": "SUCCEEDED", "created_at_ms_epoch": 1797412229777, "last_updated_at_ms_epoch": 1797412237902, "segments": ["10.0.0.6:13730"], "succeeded_units": 30, "failed_units": 0, "blocked_units": 0, "active_units": 0, "migrated_bytes": 125829120, "message": "Drain job finished successfully", "error_code": 0, "error_message": ""}
+== status after ==
+{'success': True, 'segment': '10.0.0.6:13730', 'status': 3, 'status_name': 'DRAINED', 'error_code': 0, 'error_message': ''}
+== final segments ==
+10.0.0.2:13922 status=OK used=125829120 capacity=2147483648
+10.0.0.5:14185 status=OK used=125829120 capacity=2147483648
+10.0.0.6:13730 status=DRAINED used=0 capacity=0
+```
+## 5.1 排水后校验
+```
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```
+## 5.2 提交 replicas=2 + excluded-ordinals=2
+```
+$ kubectl patch rbg mooncake-service ...
+rolebasedgroup.workloads.x-k8s.io/mooncake-service patched
+```
+## 5.3 验证缩容结果
+```
+$ for i in ...; done
+removed
+$ kubectl get roleinstanceset ...
+2
+{"rbg.workloads.x-k8s.io/excluded-ordinals":"2","rbg.workloads.x-k8s.io/role-instance-pattern":"Stateful","rbg.workloads.x-k8s.io/role-size":"2"}
+$ kubectl get pods ...
+NAME                                UID                                    IP
+mooncake-service-mooncake-store-0   699a8f8f-4695-4ee2-a1b4-fea3a3372e59   10.0.0.2
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5
+$ kubectl get rbg ...
+NAME               READY   PROGRESSING   AGE
+mooncake-service   True    Converged     9m42s
+```
+## 5.4 缩容后数据校验
+```
+$ kubectl exec mooncake-client -- python3 -c "..."
+10.0.0.2:13922 status= OK used= 125829120
+10.0.0.5:14185 status= OK used= 125829120
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py verify 60 4096
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

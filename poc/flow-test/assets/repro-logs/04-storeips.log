@@ -1,0 +1,7 @@
+## 5. 记录 Store Pod IP/UID
+```
+NAME                                UID                                    IP
+mooncake-service-mooncake-store-0   699a8f8f-4695-4ee2-a1b4-fea3a3372e59   10.0.0.2
+mooncake-service-mooncake-store-1   f9734083-01e5-4056-b2c4-b6ae7a7e8504   10.0.0.5
+mooncake-service-mooncake-store-2   302acba9-806b-434f-8b23-cb8fa36c9931   10.0.0.1
+```

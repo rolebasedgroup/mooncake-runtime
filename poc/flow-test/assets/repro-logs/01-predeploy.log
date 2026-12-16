@@ -1,0 +1,7 @@
+## 1. 环境与前置（复用本轮已部署环境，输出为真实采集）
+```
+$ kubectl create namespace mooncake-poc
+Error from server (AlreadyExists): namespaces "mooncake-poc" already exists
+$ kubectl apply -f mooncake-service.yaml
+rolebasedgroup.workloads.x-k8s.io/mooncake-service configured
+```

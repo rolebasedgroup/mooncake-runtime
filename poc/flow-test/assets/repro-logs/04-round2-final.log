@@ -1,0 +1,8 @@
+## 4.3 第2轮 更新后数据分布与校验
+```
+10.0.0.5:14185 status= OK used= 0
+10.0.0.6:13730 status= OK used= 125829120
+10.0.0.2:13458 status= OK used= 125829120
+GET_OK key=poc/key-0059 size=4194304
+VERIFY_DONE total=60 ok=60
+```

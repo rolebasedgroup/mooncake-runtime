@@ -1,0 +1,9 @@
+## 3.2 上传数据
+```
+$ kubectl exec mooncake-client -- python3 /tmp/mooncake_client_test.py put 60 4096
+PUT_OK key=poc/key-0056 size=4194304
+PUT_OK key=poc/key-0057 size=4194304
+PUT_OK key=poc/key-0058 size=4194304
+PUT_OK key=poc/key-0059 size=4194304
+PUT_DONE count=60 size_kb=4096
+```

@@ -1,0 +1,4 @@
+## 3. Master 排水 API 验证
+```
+{"total_segments":2,"segments":[{"segment_name":"10.0.0.1:14038","segment_id":"17168977689287409642-6208005624712024220","client_id":"2612892965765843839-13608690943160015034","base_address":"0x7efe83000000","size_bytes":2147483648,"size_human":"2 GiB","te_endpoint":"10.0.0.1:14038","protocol":"tcp","status":"OK","allocator_used_bytes":0,"allocator_capacity_bytes":2147483648,"allocator_usage_percent":0E0},{"segment_name":"10.0.0.2:13922","segment_id":"14792187354932997908-10805507097564204986","client_id":"8885090298650105000-13065954174390298548","base_address":"0x7f9f85000000","size_bytes":2147483648,"size_human":"2 GiB","te_endpoint":"10.0.0.2:13922","protocol":"tcp","status":"OK","allocator_used_bytes":125829120,"allocator_capacity_bytes":2147483648,"allocator_usage_percent":5.859375E0}]}
+```

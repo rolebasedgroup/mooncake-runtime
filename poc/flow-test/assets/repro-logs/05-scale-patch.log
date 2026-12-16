@@ -1,0 +1,5 @@
+## 5.2 提交 replicas=2 + excluded-ordinals=2
+```
+$ kubectl patch rbg mooncake-service ...
+rolebasedgroup.workloads.x-k8s.io/mooncake-service patched
+```
