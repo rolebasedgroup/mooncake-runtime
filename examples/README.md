@@ -11,15 +11,9 @@ It contributes no storage of its own, so the data must survive on the Stores.
   and `ClusterEngineRuntimeProfile` injection with `extraPatches`.
 - Check that the namespace `mooncake-e2e` and cluster-scoped profile
   `mooncake-runtime-v0-1-0` are unused. You need permission to create both.
-- Replace `example/mooncake-runtime` in [03-runtime-profile.yaml](03-runtime-profile.yaml)
-  with a runtime image your cluster can pull. You can build it from the
-  Dockerfile at the repository root and push it to your registry.
-
-Run the commands below from the `examples/` directory.
 
 | Manifest | What it creates |
 | --- | --- |
-| [00-namespace.yaml](00-namespace.yaml) | The test namespace |
 | [01-rbac.yaml](01-rbac.yaml) | A ServiceAccount, Role and RoleBinding for reading and patching RoleInstances |
 | [02-events.yaml](02-events.yaml) | A ConfigMap that maps lifecycle signals to runtime callbacks |
 | [03-runtime-profile.yaml](03-runtime-profile.yaml) | The runtime sidecar and its events volume |
@@ -149,6 +143,6 @@ Wait until the pre-delete finalizer is gone from every Store RoleInstance.
 Then delete the dedicated test namespace and the cluster-scoped profile.
 
 ```bash
-kubectl delete -f 00-namespace.yaml
+kubectl delete ns mooncake-e2e
 kubectl delete -f 03-runtime-profile.yaml
 ```

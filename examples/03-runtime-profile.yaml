@@ -6,7 +6,7 @@ metadata:
 spec:
   containers:
     - name: mooncake-runtime
-      image: example/mooncake-runtime
+      image: docker.io/rolebasedgroup/mooncake-runtime:v0.1.0-81d7440
       env:
         - name: POD_IP
           valueFrom:
